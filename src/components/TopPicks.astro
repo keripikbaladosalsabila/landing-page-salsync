@@ -1,0 +1,18 @@
+---
+import { products, formatPrice } from '../data/products.js';
+---
+
+<section id="section5" class="w-full" aria-labelledby="products-heading">
+  <h2 class="heading" id="products-heading">TOP PICKS</h2>
+  <div class="product-section">
+    {products.map((product, index) => (
+      <div class="product">
+        <div class="product-img-wrap" id={index === 1 ? 'pulse-slot' : undefined}>
+          <img width="1920" height="1080" src={product.image} alt={product.name} loading="lazy" decoding="async" />
+        </div>
+        <div class="name">{product.name}</div>
+        <div class="price">{formatPrice(product.price)}</div>
+      </div>
+    ))}
+  </div>
+</section>

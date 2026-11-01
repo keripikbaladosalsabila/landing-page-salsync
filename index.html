@@ -1,149 +1,293 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Audira</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Outfit:wght@700&display=swap"
-      rel="stylesheet"
+    <meta
+      name="description"
+      content="Keripik Balado Salsabila - Gurih, renyah, dan diolah secara higienis dari bahan pilihan khas Sumatera Barat."
     />
-    <link rel="stylesheet" href="style.css" />
+    <title>Keripik Balado Salsabila</title>
+    <link
+      rel="preload"
+      href="./fonts/Outfit/Outfit-VariableFont_wght.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css?v=14" />
   </head>
   <body>
-    <header class="w-full">
-      <nav>
-        <img src="./images/logo.png" alt="" class="logo" />
-        <a href="#" class="btn radius">Buy Now</a>
+    <header id="site-header">
+      <nav class="w-full">
+        <a href="#" class="logo-link">
+          <img
+            src="./images/logo (2).png"
+            alt="Salsabila"
+            class="logo"
+          />
+        </a>
+        <a href="#section5" class="btn btn-red radius">BUY NOW</a>
       </nav>
     </header>
 
-    <div id="main" class="w-full">
-      <img src="./images/brown.png" alt="" id="headphone" />
+    <div id="main">
+      <img
+        src="./images/keping.webp"
+        alt="Keping Keripik Balado Salsabila"
+        id="headphone"
+      />
 
-      <div id="section1">
-        <h1 class="heading">Modern Harmony</h1>
-      </div>
+      <!-- Section 1: Hero -->
+      <section id="section1">
+        <a href="#" class="hero-top-logo">
+          <img src="./images/logo (2).png" alt="Salsabila" />
+        </a>
 
-      <div id="section2">
+        <!-- 4 Corner Packaging Bags -->
+        <img
+          src="./images/1bung.webp"
+          alt=""
+          aria-hidden="true"
+          class="hero-bag bag-tl"
+        />
+        <img
+          src="./images/1bung.webp"
+          alt=""
+          aria-hidden="true"
+          class="hero-bag bag-tr"
+        />
+        <img
+          src="./images/1bung.webp"
+          alt=""
+          aria-hidden="true"
+          class="hero-bag bag-bl"
+        />
+        <img
+          src="./images/1bung.webp"
+          alt=""
+          aria-hidden="true"
+          class="hero-bag bag-br"
+        />
+
+        <div class="hero-center w-full">
+          <h1 class="heading">
+            KERIPIK<br />BALAD<span id="hero-o">O</span><br />SALSABILA
+          </h1>
+          <a href="#section5" class="btn btn-red radius hero-btn">BUY NOW</a>
+        </div>
+      </section>
+
+      <!-- Section 2: Proses Produksi -->
+      <section id="section2" class="w-full">
         <div class="content-wrapper">
-          <h2 class="heading">True Carity</h2>
+          <h2 class="heading">PROSES<br />PRODUKSI</h2>
           <p>
-            Engineered for clarity, comfort, and immersive sound — Audira
-            redefines your listening experience with style and performance
-            in perfect harmony.
+            Diolah secara higienis dari bahan pilihan dan dikemas rapat untuk
+            menjaga kerenyahan di setiap gigitan
           </p>
-          <a href="" class="btn radius">Buy Now</a>
+          <a href="#section5" class="btn btn-dark radius">BUY NOW</a>
         </div>
-        <div class="feature-wrapper">
-          <div class="feature-box radius">
-            <div class="feature-name">Crystal-Clear Audio</div>
-            <div class="feature-detail">
-              Hear every detail with balanced bass and studio-quality mids
-              and highs.
-            </div>
-          </div>
-          <div class="feature-box radius">
-            <div class="feature-name">All-Day Comfort</div>
-            <div class="feature-detail">
-              Lightweight build with plush ear cushions and ergonomic fit.
-            </div>
-          </div>
-          <div class="feature-box radius">
-            <div class="feature-name">40+ Hour Battery Life</div>
-            <div class="feature-detail">
-              Long-lasting performance, wherever you go.
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div id="section3">
-        <h2 class="heading">Masterbeat</h2>
+        <div
+          class="headphone-slot-s2"
+          id="headphone-slot-s2"
+          aria-hidden="true"
+        ></div>
+
+        <div
+          class="produksi-carousel"
+          id="produksi-carousel"
+          aria-label="Galeri Proses Produksi"
+        >
+          <div class="produksi-track" id="produksi-track">
+            <!-- Set 1 (6 tahapan berurutan) -->
+            <div class="produksi-item">
+              <img
+                src="./images/pengupasan.webp"
+                alt="Proses Pengupasan Singkong"
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item">
+              <img
+                src="./images/pembersihan.webp"
+                alt="Proses Pembersihan Singkong"
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item">
+              <img
+                src="./images/pemotongan.webp"
+                alt="Proses Pemotongan Singkong"
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item">
+              <img
+                src="./images/penggorengan.webp"
+                alt="Proses Penggorengan Keripik"
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item">
+              <img
+                src="./images/pembumbuan.webp"
+                alt="Proses Pembumbuan Balado"
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item">
+              <img
+                src="./images/packing.webp"
+                alt="Proses Pengemasan Keripik"
+                draggable="false"
+              />
+            </div>
+
+            <!-- Set 2 (Duplikat untuk seamless auto-scroll ke kiri) -->
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/pengupasan.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/pembersihan.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/pemotongan.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/penggorengan.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/pembumbuan.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+            <div class="produksi-item" aria-hidden="true">
+              <img
+                src="./images/packing.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Gurih dan Renyah -->
+      <section id="section3" class="w-full">
+        <h2 class="heading title-case">Gurih dan Renyah</h2>
         <div class="content-wrapper">
-          <video
-            width="500"
-            height="auto"
-            autoplay
-            loop
-            muted
-            class="radius"
-          >
-            <source src="./images/video.mp4" type="video/mp4" />
-          </video>
+          <img
+            src="./images/Photographing_Balado_chips_2K_20261021133509.webp"
+            alt="Menikmati Keripik Balado Salsabila"
+            class="s3-media radius"
+          />
           <div class="content">
             <p>
-              Crafted for the modern audiophile, Audira headphones deliver
-              sound so rich, it pulses through your senses. From crisp highs
-              to deep, rolling bass—you don’t just hear it, you feel it.
-            </p>
-            <p>
-              Whether you're in focus mode or free flow, the precision-tuned
-              audio adapts to your pace. With Masterbeat, music becomes your
-              personal soundtrack—bold, immersive, unforgettable.
+              Dibuat dari irisan singkong pilihan yang digoreng hingga renyah
+              sempurna dan dibalut bumbu cabai balado asli yang kaya rempah.
+              Perpaduan rasa pedas, manis, dan gurihnya meresap di setiap
+              kepingan, menjadikan Keripik Balado Salsabila teman camilan dan
+              oleh-oleh khas yang selalu bikin ketagihan.
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div id="section4">
-        <img src="./images/img1.jpeg" alt="" class="img1 radius" />
-        <img src="./images/img2.jpeg" alt="" class="img2 radius" />
-        <img src="./images/img3.jpeg" alt="" class="img3 radius" />
-      </div>
+      <!-- Section 4: Kolase Foto -->
+      <section id="section4" class="w-full">
+        <img
+          src="./images/Eating_chips_2K_20261021135648.webp"
+          alt="Santai Menikmati Keripik Balado"
+          class="img1 radius"
+        />
+        <img
+          src="./images/Walking_eating_crackers_at_landmark_2K_20261021140428.webp"
+          alt="Keripik Balado Salsabila di Jam Gadang"
+          class="img2 radius"
+        />
+        <img
+          src="./images/Eating_crackers_at_mosque_2K_20261021140144.webp"
+          alt="Oleh-Oleh Khas Sumatera Barat"
+          class="img3 radius"
+        />
+      </section>
 
-      <div id="section5">
-        <h2 class="heading">Top Picks</h2>
+      <!-- Section 5: Top Picks -->
+      <section id="section5" class="w-full">
+        <h2 class="heading">TOP PICKS</h2>
         <div class="product-section">
           <div class="product">
-            <img src="./images/green.png" alt="" />
-            <div class="name">Audira One</div>
-            <div class="price">₹4,499</div>
+            <div class="product-img-wrap">
+              <img
+                src="./images/1bung.webp"
+                alt="Kripik Balado Salsabila"
+              />
+            </div>
+            <div class="name">Kripik Balado Salsabila</div>
+            <div class="price">Rp 25.000</div>
           </div>
+
           <div class="product">
-            <div class="name">Audira Pulse</div>
-            <div class="price">₹7,999</div>
+            <div class="product-img-wrap" id="pulse-slot">
+              <img
+                src="./images/1bung.webp"
+                alt="Kripik Balado Salsabila"
+              />
+            </div>
+            <div class="name">Kripik Balado Salsabila</div>
+            <div class="price">Rp 25.000</div>
           </div>
+
           <div class="product">
-            <img src="./images/black.png" alt="" />
-            <div class="name">Audira Max Pro</div>
-            <div class="price">₹11,499</div>
+            <div class="product-img-wrap">
+              <img
+                src="./images/1bung.webp"
+                alt="Kripik Balado Salsabila"
+              />
+            </div>
+            <div class="name">Kripik Balado Salsabila</div>
+            <div class="price">Rp 25.000</div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div id="section6" class="w-full">
-      <img src="./images/img4.jpg" class="radius" alt="" />
-      <div class="content-wrapper">
-        <h2 class="heading">Pure Escape</h2>
-        <p>
-          Step into a world where every note feels alive. Audira
-          headphones are engineered to create a sound experience that
-          surrounds you—deep, rich, and breathtaking.
-        </p>
-        <p>
-          Whether you're working, relaxing, or moving, our design blends
-          comfort and clarity for every lifestyle. You don’t just listen —
-          you feel the moment.
-        </p>
-      </div>
+      </section>
     </div>
 
     <footer class="w-full">
-      <img src="./images/logo.png" alt="" class="logo" />
+      <img src="./images/logo (2).png" alt="Salsabila Logo" class="logo" />
       <div class="social">
-        <a href="#"><img src="./images/fb.png" alt="" /></a>
-        <a href="#"><img src="./images/insta.png" alt="" /></a>
+        <a href="#" aria-label="Facebook">
+          <img src="./images/fb.png" alt="" />
+        </a>
+        <a href="#" aria-label="Instagram">
+          <img src="./images/insta.png" alt="" />
+        </a>
       </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
     <script src="https://unpkg.com/lenis@1.3.20/dist/lenis.min.js"></script>
-    <script src="main.js"></script>
+    <script src="main.js?v=13"></script>
   </body>
 </html>

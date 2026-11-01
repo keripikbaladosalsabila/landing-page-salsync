@@ -1,0 +1,25 @@
+---
+import { productionSteps } from '../data/production.js';
+---
+
+<section id="section2" class="w-full" aria-labelledby="production-heading">
+  <div class="content-wrapper">
+    <h2 class="heading" id="production-heading">PROSES<br />PRODUKSI</h2>
+    <p>Diolah secara higienis dari bahan pilihan dan dikemas rapat untuk
+      menjaga kerenyahan di setiap gigitan</p>
+    <a href="#section5" class="btn btn-dark radius">BUY NOW</a>
+  </div>
+  <div class="headphone-slot-s2" id="headphone-slot-s2" aria-hidden="true"></div>
+  <div class="produksi-carousel" id="produksi-carousel" role="region" tabindex="0"
+    aria-label="Galeri Proses Produksi" aria-describedby="carousel-help">
+    <p id="carousel-help" class="sr-only">Enam tahap produksi. Geser, seret, atau gunakan tombol panah kiri dan kanan. Gerakan otomatis berhenti saat galeri difokuskan dengan keyboard.</p>
+    <div class="produksi-track" id="produksi-track">
+      {[false, true].map((duplicate) => productionSteps.map((step) => (
+        <div class="produksi-item" aria-hidden={duplicate ? 'true' : undefined}>
+          <img src={`/images/${step.image}`} alt={duplicate ? '' : step.alt} width={step.width} height={step.height}
+            draggable="false" loading="lazy" decoding="async" />
+        </div>
+      )))}
+    </div>
+  </div>
+</section>

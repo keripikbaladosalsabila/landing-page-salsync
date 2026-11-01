@@ -1,0 +1,19 @@
+---
+import { socials } from '../data/socials.js';
+---
+
+<footer class="w-full">
+  <img width="364" height="100" src="/images/logo (2).png" alt="Salsabila Logo" class="logo" loading="lazy" decoding="async" />
+  <div class="social">
+    {socials.map((social) => social.url ? (
+      <a href={social.url} aria-label={social.name}>
+        <img src={social.image} alt="" width="20" height="20" loading="lazy" />
+      </a>
+    ) : (
+      <span class="social-placeholder" role="img" aria-label={`${social.name}: tautan belum dikonfigurasi`}
+        title={`${social.name}: tautan belum dikonfigurasi`}>
+        <img src={social.image} alt="" width="20" height="20" loading="lazy" />
+      </span>
+    ))}
+  </div>
+</footer>
