@@ -22,7 +22,8 @@ Run mobile: **6 passed**. Run desktop + tablet: **12 passed**.
 Setelah penyempurnaan jeda fokus keyboard dan resume mouse/touch, production
 build terakhir diuji ulang untuk konten/aset, carousel, dan reduced motion di
 ketiga viewport: **9 passed**, termasuk wheel horizontal dan autoplay yang
-kembali bergerak sesudah drag/swipe. Laporan HTML terakhir berisi run 9 tes ini.
+kembali bergerak sesudah drag/swipe. Hasil ini merupakan verifikasi migrasi
+awal; suite terbaru setelah perbaikan preview HP dicatat di bagian akhir.
 
 | Skenario | Desktop 1440×900 | Tablet 834×1112 | Mobile 390×844 |
 | --- | --- | --- | --- |
@@ -86,3 +87,96 @@ versi asli. Suite juga memeriksa wheel horizontal dan resume setelah interaksi.
   Pemuatan di bawah fold memakai lazy loading.
 - Source vanilla di root sengaja dipertahankan sebagai backup/pembanding;
   hanya isi `dist/` atau arsip statis yang perlu diunggah.
+
+## Perbaikan setelah review preview di HP
+
+Screenshot pengguna memperlihatkan keping Hero bergeser ke baris SALSABILA.
+Kode semula menempatkan gambar pada `top: 50vh`, sedangkan tween mengurangi
+`window.innerHeight / 2`. Di browser HP dengan bilah alamat terbuka, kedua
+ukuran tersebut dapat berbeda. Perilaku viewport ini dijelaskan dalam
+[dokumentasi Chrome](https://developer.chrome.com/blog/url-bar-resizing/).
+
+Reproduksi lokal mensimulasikan selisih tinggi viewport 64px pada Chrome
+headless (yang tidak memiliki bilah alamat Android). Sebelum diperbaiki,
+pusat keping meleset **32,38px** pada sumbu Y. Ini merupakan simulasi terkontrol,
+bukan klaim pengujian langsung pada HP pengguna atau URL Vercel.
+
+Perbaikan memakai origin `#main` untuk semua koordinat, mengukur posisi huruf
+O langsung untuk Hero mobile, mengamati perubahan ukuran artwork, dan
+memulihkan posisi setelah refresh ketika halaman berada di atas. State awal
+dan akhir tween mobile dibuat eksplisit agar resize/scroll balik tetap stabil.
+Override background navbar mobile dihapus; navbar tetap transparan saat tampil.
+
+Dua tes regresi khusus mobile lolos:
+
+- Selisih tinggi viewport 64px, 0px, dan 88px: pusat keping tetap pada O,
+  dengan toleransi <1px.
+- Ukuran 360×690, 360×780, 390×844, 412×915, 430×932, dan 390×1100,
+  termasuk resize dan scroll ke produk lalu kembali: alignment tetap benar.
+
+Smoke test dan screenshot 360×690 menunjukkan selisih X sekitar 0,006px,
+selisih Y 0px, background navbar `rgba(0, 0, 0, 0)` saat terlihat, dan tidak
+ada pageerror. Preview tersimpan di `.qa/mobile-hero-fixed.png` serta
+`.qa/mobile-navbar-transparent.png` dan diperiksa secara visual.
+
+Verifikasi akhir setelah perbaikan: `npm run build` berhasil dan
+`npm run test:e2e` menghasilkan **20 passed** pada desktop, tablet, dan mobile.
+Ini mencakup 18 skenario migrasi serta dua regresi mobile baru. Arsip statis
+diperbarui; SHA-256 seluruh 121 file di dalamnya cocok dengan `dist/` terbaru.
+Tidak dilakukan deployment ke Vercel atau hosting lain.
+
+## Review shadow foto dan icon header (sebelum klarifikasi favicon)
+
+- Seluruh 12 elemen foto/kemasan/keping memiliki shadow pada desktop 1440×900,
+  tablet 834×1112, dan mobile 390×844. Shadow mobile yang sebelumnya dimatikan
+  sudah diaktifkan kembali dengan ukuran lebih ringan.
+- Foto beserta wrapper produksi dan semua logo/ikon tidak memiliki shadow.
+- Header memakai `public/images/icon.png` (882×882), tampil pada lebar
+  50px desktop, 40px tablet, dan 36px mobile; background tetap transparan.
+- `npm run build` berhasil. Smoke test Chrome memverifikasi style, pemuatan
+  icon, visibilitas header, tidak ada horizontal overflow, dan tidak ada error
+  JavaScript/console pada ketiga viewport. Screenshot mobile diperiksa visual.
+- Arsip `salsabila-static.zip` diperbarui dari `dist/` terbaru. Tidak ada
+  deployment langsung. Suite 20 tes sebelumnya tidak diulang untuk perubahan
+  CSS/logo ini; verifikasi yang dilakukan adalah build dan smoke test terarah.
+
+## Klarifikasi icon pada tab browser
+
+`icon.png` dimaksudkan untuk favicon pada tab browser. Referensi `rel="icon"`
+di BaseLayout diperbarui ke `/images/icon.png`. Logo dan ukuran navbar
+dikembalikan ke versi logo lengkap Salsabila. Shadow foto dan transparansi
+navbar dari perubahan sebelumnya tetap diterapkan.
+
+## Penyegaran tekstur, warna, dan dekorasi bahan
+
+Permintaan visual baru sudah diterapkan pada source Astro:
+
+- Tekstur kertas 4% pada produksi/Top Picks dan 2,5% pada kolase, dirender
+  sebagai tile PNG 240×240 berukuran 11.902 byte. SVG sumber tetap lokal;
+  tidak ada filter noise runtime atau gambar dari situs referensi yang disalin.
+- Background “Gurih dan Renyah” full-bleed `#593720`, heading/paragraf `#F4E3D7`.
+  Tinggi mobile 390×844 menjadi 752,92px dari 929,92px, dengan gap foto/paragraf 24px.
+- Dua gambar bahan dari pengguna disalin byte-identik ke `public/images/`,
+  diberi aria-hidden dan pointer-events none, serta ditempatkan di tepi produksi.
+- Navbar tetap transparan. Logo tampil terang hanya ketika melewati section
+  cokelat, lalu kembali ke warna asli pada section krem.
+
+`npm run build` berhasil. Smoke test Chrome pada 390×844, 1440×900, dan
+1920×1080 memuat semua gambar, memeriksa background/tekstur dan overflow,
+serta tidak menemukan error JavaScript/console. Screenshot mobile dan desktop
+untuk produksi, highlights, kolase, dan produk diperiksa; screenshot layar lebar
+memastikan background cokelat menutup seluruh lebar viewport.
+
+Run suite penuh awal menghasilkan 18 passed dan dua kegagalan perbandingan
+posisi keping (desktop/produksi dan mobile/highlights). Section mobile yang
+dipadatkan menyebabkan tween masuk/keluar bertumpuk; start transisi diperbaiki
+agar tujuan section sebelumnya tercapai terlebih dahulu. Tekstur vektor juga
+dirender menjadi tile PNG yang lebih ringan. Setelah build ulang, run terarah
+`npm run test:e2e -- --grep 'scroll choreography|mobile Hero'` menghasilkan
+**5 passed**: perbandingan lintasan dan tema navbar pada ketiga viewport,
+serta dua regresi viewport/resize HP. Toleransi geometri tidak dilonggarkan;
+offset section berikutnya disesuaikan hanya sebesar pemadatan yang disetujui.
+
+Screenshot akhir tersedia di `.qa/mobile-section3-astro.png`,
+`.qa/desktop-section3-astro.png`, serta screenshot section lain dengan pola nama
+yang sama. Arsip statis diperbarui dari build terbaru; tidak ada deployment.

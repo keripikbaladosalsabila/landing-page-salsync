@@ -48,9 +48,12 @@ Node **24.15.0** di environment ini. Tidak ada adapter/server rendering/framewor
 `animations.js` mempertahankan:
 
 - Header tampil saat akhir Hero mencapai `25%` viewport dan hilang saat kembali.
-- Helper posisi section/elemen dalam koordinat dokumen relatif ke pusat viewport.
+- Helper posisi section/elemen kini relatif ke origin `#main` agar tidak
+  bergantung pada kesamaan tinggi CSS `vh` dengan `window.innerHeight` di HP.
 - Mobile: entrance heading `y:18` selama 0,8 detik dan fade empat kemasan;
-  keripik awal pada koordinat 121/422,416, lebar 170 pada artwork 390.
+  keripik awal mengikuti pusat huruf O yang diukur langsung, dengan koreksi
+  gambar transparan 7,5% dan lebar 170 pada artwork 390. Koordinat tetap
+  121/422,416 dari versi awal diganti setelah ditemukan pergeseran pada HP.
   Transisi menuju produksi, highlights, kolase memakai lebar 500,
   rotasi 50,86°/110,86°/0°, scrub 0,6, lalu memudar ke produk pertama.
 - Tablet/desktop: SplitText chars/words/lines dengan line mask, entrance karakter
@@ -63,6 +66,12 @@ Node **24.15.0** di environment ini. Tidak ada adapter/server rendering/framewor
 - Reveal isi produksi, heading highlights, dan skala/fade foto kolase sesuai scroll.
 - Penempatan ulang sebelum `refreshInit` dan penjagaan posisi keripik saat
   kembali ke atas halaman; semua ticker/listener dilepas saat cleanup.
+- ResizeObserver mobile me-refresh saat ukuran artwork berubah. Posisi Hero
+  dipulihkan setelah refresh di atas halaman; state awal/akhir tween mobile
+  eksplisit agar resize dan scroll balik tidak memakai koordinat yang kedaluwarsa.
+
+Navbar tetap transparan saat tampil pada desktop, tablet, dan mobile. Override
+latar mobile sebelumnya dihapus sesuai permintaan setelah review preview HP.
 
 Reduced motion menonaktifkan entrance, choreography, autoplay carousel dan Lenis,
 sementara keripik tetap ditempatkan di Hero dan carousel masih dapat digeser.
@@ -105,6 +114,33 @@ di luar isi `public`. Gambar Hero eager, keripik prioritas tinggi, gambar di
 bawah fold lazy; dimensi intrinsik disertakan. Tidak dilakukan kompresi ulang
 foto untuk menjaga kualitas; empat foto lifestyle berukuran sekitar 4 MB/file.
 
-Tidak ada aset favicon khusus; favicon memakai logo PNG asli. Sitemap satu URL
+Favicon tab browser kini memakai aset `icon.png` sesuai klarifikasi pengguna. Sitemap satu URL
 dan robots.txt berupa file statis. Canonical/OG memakai domain utama.
 ERP SalSync, akun bisnis, kontak, checkout dan hosting tidak diubah.
+
+## Penyegaran visual setelah persetujuan pengguna
+
+Permintaan setelah migrasi menyetujui variasi tekstur, satu section cokelat,
+dekorasi bahan, dan mobile yang lebih rapat. Perubahan berikut memang
+menyimpang dari geometri/warna vanilla pada area yang disetujui:
+
+- Tekstur kertas berupa tile PNG statis 240×240 (11.902 byte), dirender dari
+  SVG orisinal di `src/assets/paper-texture.svg`. Tidak ada noise filter runtime.
+  `#section2`/`#section5` memakai opacity 0,04 dan `#section4` memakai 0,025.
+  Pseudo-element background berada di bawah konten dan tidak menerima pointer.
+- `#section3` memiliki background cokelat full-bleed dan heading/paragraf krem.
+  Pada mobile, padding 48–64px, margin judul 28–36px, gap foto/paragraf 24px,
+  dan min-height mengikuti konten. Pada viewport 390×844, tinggi berubah
+  dari 929,92px menjadi 752,92px.
+- `ProductionProcess.astro` menambahkan dua gambar PNG transparan milik pengguna
+  di wrapper `aria-hidden`, terpotong di tepi layar dan berada di bawah carousel.
+- ScrollTrigger tambahan menyesuaikan warna logo navbar saat berada di atas
+  section cokelat; navbar tidak memperoleh background dan logo tidak diberi shadow.
+- Start tween mobile memakai tinggi section sebelumnya bila lebih pendek dari
+  viewport. Ini mencegah tween masuk/keluar section kompak menulis posisi keping
+  bersamaan, sementara tujuan, rotasi, ukuran, easing, dan scrub tetap dipertahankan.
+
+Pengujian pembanding vanilla tetap memeriksa desktop/tablet. Pada mobile,
+pengujian memeriksa pemadatan section secara eksplisit dan mengoreksi offset
+section berikutnya sebesar perubahan tinggi tersebut, tanpa melonggarkan
+toleransi posisi/ukuran keripik maupun menyembunyikan regresi overflow.

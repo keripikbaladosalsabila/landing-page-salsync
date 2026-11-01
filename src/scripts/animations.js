@@ -1,37 +1,31 @@
 import { gsap, ScrollTrigger, SplitText } from './gsap.js';
 
+function getCanvasPoint(clientX, clientY) {
+  const canvas = document.querySelector('#main').getBoundingClientRect();
+  return { x: clientX - canvas.left, y: clientY - canvas.top };
+}
+
 function getPos(section, xPercent, yPercent) {
   if (!section) return { x: 0, y: 0 };
   const rect = section.getBoundingClientRect();
-  const scrollY = window.scrollY || window.pageYOffset;
-
-  return {
-    x: rect.left + rect.width * xPercent - window.innerWidth / 2,
-    y: rect.top + scrollY + rect.height * yPercent - window.innerHeight / 2,
-  };
+  return getCanvasPoint(rect.left + rect.width * xPercent, rect.top + rect.height * yPercent);
 }
 
 function getElementCenter(el) {
   if (!el) return { x: 0, y: 0 };
   const rect = el.getBoundingClientRect();
-  const scrollY = window.scrollY || window.pageYOffset;
-
-  return {
-    x: rect.left + rect.width / 2 - window.innerWidth / 2,
-    y: rect.top + scrollY + rect.height / 2 - window.innerHeight / 2,
-  };
+  return getCanvasPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
 }
 
 function getHeroChipWidth() {
   return Math.min(Math.max(window.innerWidth * 0.335, 115), 482);
 }
 
-function getHeroOPos(s1) {
+function getHeroOPos(s1, chipW = getHeroChipWidth()) {
   const heroO = document.querySelector("#hero-o");
   if (!heroO) return getPos(s1, 0.58, 0.42);
   const center = getElementCenter(heroO);
-  const chipW = getHeroChipWidth();
-  // When keping.webp is rotated 180deg, the round body sits ~7.5% left of the image's geometric center
+  // After the horizontal flip, the round body sits ~7.5% left of the image center.
   return {
     x: center.x + chipW * 0.075,
     y: center.y,
@@ -40,30 +34,52 @@ function getHeroOPos(s1) {
 
 function initMobileScrollScene({ headphone, s1, s2, s3, s4, s5, reduceMotion }) {
   const heroCanvas = s1.querySelector(".hero-center");
+  const heroHeading = s1.querySelector('.heading');
   const artworkWidth = () => Math.min(window.innerWidth, 480);
   const point = (section, offsetX, offsetY) => {
     const rect = section.getBoundingClientRect();
-    return {
-      x: rect.left + rect.width / 2 + artworkWidth() * offsetX / 390 - window.innerWidth / 2,
-      y: rect.top + window.scrollY + heroCanvas.offsetHeight * offsetY / 844 - window.innerHeight / 2,
-    };
+    return getCanvasPoint(
+      rect.left + rect.width / 2 + artworkWidth() * offsetX / 390,
+      rect.top + heroCanvas.offsetHeight * offsetY / 844,
+    );
   };
-  const placeHero = () => {
-    const position = point(s1, 121, 422.416);
-    gsap.set(headphone, {
-      ...position,
-      xPercent: -50,
-      yPercent: -50,
-      width: artworkWidth() * 170 / 390,
-      scaleX: -1,
-      scaleY: 1,
-      rotation: 0,
-      autoAlpha: 1,
-    });
+  const heroState = {
+    x: () => getHeroOPos(s1, artworkWidth() * 170 / 390).x,
+    // Measure the final letter position, excluding the heading's entrance translation.
+    y: () => getHeroOPos(s1, artworkWidth() * 170 / 390).y - Number(gsap.getProperty(heroHeading, 'y')),
+    xPercent: -50,
+    yPercent: -50,
+    width: () => artworkWidth() * 170 / 390,
+    scaleX: -1,
+    scaleY: 1,
+    rotation: 0,
+    autoAlpha: 1,
   };
+  const placeHero = () => gsap.set(headphone, heroState);
 
   placeHero();
   ScrollTrigger.addEventListener("refreshInit", placeHero);
+  const restoreHeroAtTop = () => {
+    // Inactive scrub tweens can restore their previous start values during refresh.
+    if (window.scrollY <= 1) placeHero();
+  };
+  ScrollTrigger.addEventListener('refresh', restoreHeroAtTop);
+
+  // Browser chrome may resize the viewport without changing its width. Refresh
+  // only when the actual artwork changes, rather than assuming vh === innerHeight.
+  let canvasWidth = heroCanvas.offsetWidth;
+  let canvasHeight = heroCanvas.offsetHeight;
+  let refreshFrame = null;
+  const resizeObserver = new ResizeObserver(() => {
+    const width = heroCanvas.offsetWidth;
+    const height = heroCanvas.offsetHeight;
+    if (width === canvasWidth && height === canvasHeight) return;
+    canvasWidth = width;
+    canvasHeight = height;
+    cancelAnimationFrame(refreshFrame);
+    refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+  });
+  resizeObserver.observe(heroCanvas);
 
   if (!reduceMotion) {
     gsap.from("#section1 .heading", { y: 18, opacity: 0, duration: 0.8, ease: "power2.out" });
@@ -75,28 +91,34 @@ function initMobileScrollScene({ headphone, s1, s2, s3, s4, s5, reduceMotion }) 
       { section: s3, x: 109.44, y: 280.69, width: 500, rotation: 110.86 },
       { section: s4, x: 22, y: 552.625, width: 500, rotation: 0 },
     ];
-    for (const scene of scenes) {
-      gsap.to(headphone, {
+    const sceneState = (scene) => ({
+      x: () => point(scene.section, scene.x, scene.y).x,
+      y: () => point(scene.section, scene.x, scene.y).y,
+      width: () => artworkWidth() * scene.width / 390,
+      scaleX: -1,
+      rotation: scene.rotation,
+      autoAlpha: 1,
+    });
+    for (const [index, scene] of scenes.entries()) {
+      const previousSection = index === 0 ? s1 : scenes[index - 1].section;
+      gsap.fromTo(headphone, index === 0 ? heroState : sceneState(scenes[index - 1]), {
         scrollTrigger: {
           trigger: scene.section,
-          start: "top bottom",
+          // A compact section may be shorter than the viewport. Finish its
+          // incoming scene before starting the next transition on the same chip.
+          start: () => `top ${Math.min(window.innerHeight, previousSection.getBoundingClientRect().height)}px`,
           end: "top top",
           scrub: 0.6,
           invalidateOnRefresh: true,
         },
-        x: () => point(scene.section, scene.x, scene.y).x,
-        y: () => point(scene.section, scene.x, scene.y).y,
-        width: () => artworkWidth() * scene.width / 390,
-        scaleX: -1,
-        rotation: scene.rotation,
-        autoAlpha: 1,
+        ...sceneState(scene),
         ease: "power1.inOut",
         immediateRender: false,
       });
     }
 
     const firstPackage = s5.querySelector(".product-img-wrap");
-    gsap.to(headphone, {
+    gsap.fromTo(headphone, sceneState(scenes.at(-1)), {
       scrollTrigger: {
         trigger: s5,
         start: "top bottom",
@@ -114,7 +136,12 @@ function initMobileScrollScene({ headphone, s1, s2, s3, s4, s5, reduceMotion }) 
     });
   }
 
-  return () => ScrollTrigger.removeEventListener("refreshInit", placeHero);
+  return () => {
+    resizeObserver.disconnect();
+    cancelAnimationFrame(refreshFrame);
+    ScrollTrigger.removeEventListener("refreshInit", placeHero);
+    ScrollTrigger.removeEventListener('refresh', restoreHeroAtTop);
+  };
 }
 
 
@@ -122,12 +149,19 @@ function initMobileScrollScene({ headphone, s1, s2, s3, s4, s5, reduceMotion }) 
 export function initAnimations() {
 const siteHeader = document.querySelector("#site-header");
 let headerTrigger;
+let headerThemeTrigger;
 if (siteHeader) {
   headerTrigger = ScrollTrigger.create({
     trigger: "#section1",
     start: "bottom 25%",
     onEnter: () => siteHeader.classList.add("is-visible"),
     onLeaveBack: () => siteHeader.classList.remove("is-visible"),
+  });
+  headerThemeTrigger = ScrollTrigger.create({
+    trigger: '#section3',
+    start: () => `top ${siteHeader.offsetHeight / 2}px`,
+    end: () => `bottom ${siteHeader.offsetHeight / 2}px`,
+    onToggle: ({ isActive }) => siteHeader.classList.toggle('is-over-dark', isActive),
   });
 }
 
@@ -470,6 +504,7 @@ mm.add(
   return () => {
     mm.revert();
     headerTrigger?.kill();
-    siteHeader?.classList.remove('is-visible');
+    headerThemeTrigger?.kill();
+    siteHeader?.classList.remove('is-visible', 'is-over-dark');
   };
 }

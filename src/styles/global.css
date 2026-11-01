@@ -26,6 +26,7 @@
   --body-font: "DM Sans", sans-serif;
   --chip-layer: 100;
   --heading-layer: 101;
+  --paper-texture-opacity: 0.04;
 }
 
 /* global properties */
@@ -175,6 +176,14 @@ header .logo {
   max-width: 182px;
 }
 
+header.is-over-dark .logo {
+  filter: brightness(0) invert(1);
+}
+
+header.is-over-dark a:focus-visible {
+  outline-color: var(--bg-color);
+}
+
 /* main canvas */
 #main {
   position: relative;
@@ -185,8 +194,8 @@ header .logo {
 
 #headphone {
   position: absolute;
-  top: 50vh;
-  left: 50%;
+  top: 0;
+  left: 0;
   transform: translate(-50%, -50%);
   width: clamp(240px, 33.5vw, 482px);
   max-width: none;
@@ -285,6 +294,7 @@ header .logo {
 
 /* section 2: Proses Produksi */
 #section2 {
+  position: relative;
   min-height: 100vh;
   padding-top: clamp(5rem, 8vw, 7.5rem);
   padding-bottom: clamp(3rem, 5vw, 5rem);
@@ -313,6 +323,57 @@ header .logo {
 
 .headphone-slot-s2 {
   display: none;
+}
+
+/* Static paper grain stays behind the content and never filters photographs. */
+#section2::before,
+#section4::before,
+#section5::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background-image: url('/images/paper-texture.png');
+  background-size: 240px 240px;
+  opacity: var(--paper-texture-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#section4::before {
+  opacity: 0.025;
+}
+
+.production-ingredients {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: clip;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ingredient {
+  position: absolute;
+  width: clamp(180px, 23vw, 330px);
+  opacity: 0.9;
+  user-select: none;
+}
+
+.ingredient-cassava {
+  top: clamp(1rem, 3vw, 3rem);
+  right: clamp(-110px, -6vw, -50px);
+  transform: rotate(-18deg);
+}
+
+.ingredient-chili {
+  bottom: 12%;
+  left: clamp(-150px, -9vw, -80px);
+  transform: rotate(24deg);
 }
 
 /* Horizontal Auto-Scrolling & Scrollable Carousel */
@@ -349,7 +410,7 @@ header .logo {
   aspect-ratio: 400 / 224;
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(89, 55, 32, 0.14);
+  box-shadow: none;
   background: #e6d0c0;
 }
 
@@ -362,6 +423,8 @@ header .logo {
 
 /* section 3: Gurih dan Renyah */
 #section3 {
+  position: relative;
+  color: var(--bg-color);
   min-height: 100vh;
   padding-top: clamp(4.5rem, 7vw, 6.5rem);
   padding-bottom: clamp(3rem, 6vw, 5.5rem);
@@ -371,7 +434,20 @@ header .logo {
   scroll-margin-top: 4.5rem;
 }
 
+#section3::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background-color: var(--primary-color);
+  pointer-events: none;
+  z-index: 0;
+}
+
 #section3 .heading {
+  color: var(--bg-color);
   font-size: clamp(2.6rem, 10.4vw, 9.375rem);
   text-align: center;
   text-wrap: balance;
@@ -396,7 +472,7 @@ header .logo {
   width: 100%;
   max-width: 509px;
   aspect-ratio: 509 / 359;
-  box-shadow: 0 10px 30px rgba(89, 55, 32, 0.2);
+  box-shadow: 0 12px 32px rgba(24, 16, 16, 0.25);
   display: block;
   object-fit: cover;
 }
@@ -413,7 +489,7 @@ header .logo {
 }
 
 #section3 .content p {
-  color: var(--primary-color);
+  color: var(--bg-color);
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   line-height: 1.55;
 }
@@ -464,6 +540,7 @@ header .logo {
 
 /* section 5: Top Picks */
 #section5 {
+  position: relative;
   text-align: center;
   padding-top: clamp(4.5rem, 7vw, 6.5rem);
   padding-bottom: clamp(4rem, 7vw, 7rem);
@@ -610,10 +687,6 @@ footer .social img {
     filter: drop-shadow(6px 12px 14px rgba(52, 44, 42, 0.32));
   }
 
-  header.is-visible {
-    background: rgba(244, 227, 215, 0.95);
-  }
-
   header {
     padding-block: max(10px, env(safe-area-inset-top)) 10px;
   }
@@ -681,7 +754,7 @@ footer .social img {
   .hero-bag {
     width: calc(var(--mobile-art-width) * 509.5807 / 390);
     opacity: 1;
-    filter: none;
+    filter: drop-shadow(6px 12px 14px rgba(78, 66, 66, 0.32));
     transform-origin: 0 0;
   }
 
@@ -713,6 +786,22 @@ footer .social img {
   #section2 {
     position: relative;
     justify-content: flex-start;
+  }
+
+  .ingredient {
+    width: 160px;
+  }
+
+  .ingredient-cassava {
+    top: -38px;
+    right: -50px;
+    transform: rotate(-12deg);
+  }
+
+  .ingredient-chili {
+    bottom: -18px;
+    left: -58px;
+    transform: rotate(18deg);
   }
 
   #main > #section2 {
@@ -764,12 +853,11 @@ footer .social img {
     flex: 0 0 calc(var(--mobile-art-width) * 348 / 390);
     aspect-ratio: 348 / 199;
     border-radius: 0;
-    box-shadow: none;
   }
 
   #main > #section3 {
-    padding-top: calc(var(--mobile-panel-height) * 94 / 844);
-    padding-bottom: 50px;
+    min-height: auto;
+    padding-block: clamp(3rem, 8vw, 4rem);
   }
 
   #section3 {
@@ -786,7 +874,7 @@ footer .social img {
     text-wrap: initial;
     font-size: clamp(56px, 18.4615vw, 88px);
     line-height: 0.833333;
-    margin-bottom: calc(var(--mobile-panel-height) * 92 / 844);
+    margin-bottom: clamp(28px, 7vw, 36px);
   }
 
   #section3 .content-wrapper {
@@ -794,12 +882,12 @@ footer .social img {
     width: 100%;
     max-width: 500px;
     margin-inline: auto;
-    gap: calc(var(--mobile-panel-height) * 89 / 844);
+    gap: 24px;
   }
 
   #section3 .s3-media {
     max-width: 100%;
-    box-shadow: none;
+    box-shadow: 0 8px 24px rgba(24, 16, 16, 0.24);
   }
 
   #section3 .content {
@@ -814,7 +902,7 @@ footer .social img {
 
   #section4 img {
     border-width: 10px;
-    box-shadow: none;
+    box-shadow: 0 8px 24px rgba(89, 55, 32, 0.2);
   }
 
   #section4 .img1 {
@@ -874,7 +962,7 @@ footer .social img {
   }
 
   .product-img-wrap img {
-    filter: none;
+    filter: drop-shadow(3px 12px 14px rgba(52, 44, 42, 0.28));
   }
 
   .product .name,

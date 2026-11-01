@@ -65,6 +65,7 @@ docs/
   qa-results.md           hasil pemeriksaan yang benar-benar dijalankan
 tests/
   landing.spec.js
+  mobile-layout.spec.js    regresi posisi keping pada ukuran/viewport HP
   original-server.mjs      server referensi vanilla, hanya untuk QA lokal
 astro.config.mjs
 playwright.config.js
@@ -88,6 +89,26 @@ Pertahankan ID `#headphone`, `#hero-o`, `#section1`–`#section5`,
 Gambar di bawah fold lazy; gambar Hero eager dan keripik diberi prioritas tinggi.
 Dimensi intrinsik dan aspect ratio CSS mencegah layout shift tanpa perlu
 refresh ScrollTrigger setiap gambar lazy selesai dimuat.
+Koordinat keping relatif ke `#main`; posisi awal mobile mengikuti huruf O
+pada BALADO agar tetap tepat saat tinggi bilah browser HP berubah.
+Navbar menggunakan latar transparan pada semua ukuran layar.
+Favicon pada tab browser memakai `/images/icon.png`; navbar memakai logo lengkap Salsabila.
+Seluruh foto/kemasan menggunakan shadow, termasuk mobile; foto produksi
+dan semua logo/ikon dikecualikan. Foto persegi memakai `box-shadow`, sedangkan
+kemasan dan keping transparan memakai `drop-shadow` mengikuti bentuk gambar.
+
+Penyegaran visual yang disetujui setelah migrasi:
+
+- Proses Produksi dan Top Picks memakai tekstur kertas 4%; kolase memakai 2,5%.
+  Tile statis `public/images/paper-texture.png` sekitar 12 KB, bersumber dari
+  SVG lokal di `src/assets/paper-texture.svg`, tanpa filter noise saat scroll.
+- “Gurih dan Renyah” memakai cokelat brand `#593720` dan teks krem `#F4E3D7`.
+  Jarak judul/foto/paragraf dan tinggi section mobile mengikuti konten.
+- Dua dekorasi di tepi produksi memakai `irisan-singkong.png` dan
+  `irisan-cabe.png`. Keduanya dekoratif, tidak dapat diklik, dan tidak
+  menambahkan shadow pada bagian produksi.
+- Navbar tetap transparan; logo tampil terang saat melewati section cokelat.
+  Transisi mobile memperhitungkan section yang lebih pendek dari viewport.
 
 ## Pengujian browser
 
@@ -107,6 +128,9 @@ Pengujian mencakup desktop 1440×900, tablet 834×1112, dan mobile 390×844:
 konten/aset/font/metadata, enam titik scroll dibanding source asli, carousel
 autoplay/keyboard/drag/touch, anchor Buy Now, reduced motion yang berubah saat
 halaman terbuka, resize lintas breakpoint, dan fallback tanpa JavaScript.
+Regresi mobile juga menguji layar 360×690 sampai 390×1100 dan simulasi
+perbedaan tinggi viewport ketika bilah browser tampil/sembunyi. Tes ini
+dijalankan hanya pada project mobile.
 Dependensi CDN halaman referensi dilayani dari npm dengan versi identik;
 source referensi tidak diubah. Ini menjaga perbandingan bebas gangguan CDN.
 
@@ -121,7 +145,7 @@ masuk hasil build. Buka laporan dengan `npx playwright show-report`.
   tanpa tautan `#` atau akun yang dikarang.
 - Tiga kartu sengaja memakai nama, foto, dan harga yang sama dengan source asli.
   Data tersedia di `src/data/products.js`; tidak diasumsikan sebagai tiga varian.
-- Tidak ada favicon khusus pada source. Favicon memakai logo PNG asli.
+- Favicon tab browser memakai aset `public/images/icon.png`.
 - Foto lifestyle sekitar 4 MB per file dipertahankan kualitasnya. Lazy loading
   mengurangi pemuatan awal; optimasi/compression selanjutnya perlu peninjauan visual.
 

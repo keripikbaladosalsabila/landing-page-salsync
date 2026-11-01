@@ -79,7 +79,7 @@ test('production page loads local assets, fonts, metadata and all original conte
   expect(failed).toEqual([]);
 });
 
-test('scroll choreography and section geometry match the unchanged vanilla reference', async ({ page, context }, testInfo) => {
+test('scroll choreography preserves original destinations with the approved compact mobile layout', async ({ page, context }, testInfo) => {
   const original = await context.newPage();
   // Same dependency versions, supplied locally so comparison does not depend on CDN availability.
   for (const [url, file] of [
@@ -92,20 +92,39 @@ test('scroll choreography and section geometry match the unchanged vanilla refer
   await original.evaluate(() => document.fonts.ready);
   await original.waitForTimeout(1800);
   await ready(page);
+  const mobile = testInfo.project.name === 'mobile';
   const samples = [];
   for (const [section, alignment] of [['#section1', 'top'], ['#section2', 'center'], ['#section3', 'center'], ['#section4', 'center'], ['#section5', 'center'], ['#section1', 'top']]) {
-    await jump(original, section, alignment);
-    await jump(page, section, alignment);
+    // Mobile scenes finish at the section top; the shorter highlights section
+    // intentionally changes its center and the document offsets below it.
+    const checkpoint = mobile ? 'top' : alignment;
+    await jump(original, section, checkpoint);
+    await jump(page, section, checkpoint);
     const before = await state(original);
     const after = await state(page);
     samples.push({ section, before, after });
     await testInfo.attach(`geometry-${samples.length}`, { body: JSON.stringify(samples.at(-1), null, 2), contentType: 'application/json' });
     expect(after.overflow).toBeLessThanOrEqual(0);
+    const compactShift = mobile ? after.layout[2].height - before.layout[2].height : 0;
+    if (mobile) expect(compactShift).toBeLessThan(0);
     for (let index = 0; index < before.layout.length; index++) {
-      for (const key of ['x', 'y', 'width', 'height']) expect(Math.abs(after.layout[index][key] - before.layout[index][key]), `${section}: layout ${index}.${key}`).toBeLessThan(2);
+      for (const key of ['x', 'y', 'width', 'height']) {
+        if (mobile && index === 2 && key === 'height') continue;
+        if (mobile && index === 5 && key === 'y') {
+          expect(after.layout[index].y).toBeLessThan(before.layout[index].y);
+          continue;
+        }
+        const expected = before.layout[index][key] + (mobile && index >= 3 && key === 'y' ? compactShift : 0);
+        expect(Math.abs(after.layout[index][key] - expected), `${section}: layout ${index}.${key}`).toBeLessThan(2);
+      }
     }
-    for (const key of ['x', 'y', 'width', 'height']) expect(Math.abs(after.chip[key] - before.chip[key]), `${section}: chip.${key}`).toBeLessThan(3);
+    for (const key of ['x', 'y', 'width', 'height']) {
+      const expected = before.chip[key] + (mobile && ['#section4', '#section5'].includes(section) && key === 'y' ? compactShift : 0);
+      expect(Math.abs(after.chip[key] - expected), `${section}: chip.${key}`).toBeLessThan(3);
+    }
     expect(Math.abs(after.chip.opacity - before.chip.opacity)).toBeLessThan(0.03);
+    if (section === '#section3') await expect(page.locator('#site-header')).toHaveClass(/is-over-dark/);
+    else await expect(page.locator('#site-header')).not.toHaveClass(/is-over-dark/);
     if (section !== '#section1' || samples.length === 1) {
       const suffix = `${testInfo.project.name}-${section.slice(1)}`;
       await page.screenshot({ path: `.qa/${suffix}-astro.png` });

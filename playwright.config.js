@@ -13,8 +13,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'tablet', use: { viewport: { width: 834, height: 1112 } } },
+    { name: 'desktop', testIgnore: '**/mobile-layout.spec.js', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'tablet', testIgnore: '**/mobile-layout.spec.js', use: { viewport: { width: 834, height: 1112 } } },
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: [
